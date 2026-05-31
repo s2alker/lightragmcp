@@ -21,12 +21,31 @@ const axios = require('axios');
 const LIGHTRAG_SERVER_URL = process.env.LIGHTRAG_SERVER_URL || 'http://localhost:9621';
 const LIGHTRAG_API_KEY = process.env.LIGHTRAG_API_KEY || '';
 
+// Extra headers passed to every request as a JSON object — e.g. CF Access
+// service-token credentials when the server sits behind Cloudflare Access:
+//   LIGHTRAG_EXTRA_HEADERS='{"CF-Access-Client-Id":"...","CF-Access-Client-Secret":"..."}'
+// Anything malformed is logged once and ignored (server still starts).
+const LIGHTRAG_EXTRA_HEADERS = (() => {
+    const raw = process.env.LIGHTRAG_EXTRA_HEADERS;
+    if (!raw) return {};
+    try {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed;
+        console.error('[lightrag-mcp] LIGHTRAG_EXTRA_HEADERS must be a JSON object; ignoring.');
+        return {};
+    } catch (err) {
+        console.error('[lightrag-mcp] LIGHTRAG_EXTRA_HEADERS is not valid JSON; ignoring:', err.message);
+        return {};
+    }
+})();
+
 // Create HTTP client with correct authentication
 const httpClient = axios.create({
     baseURL: LIGHTRAG_SERVER_URL,
     headers: {
         'Content-Type': 'application/json',
         ...(LIGHTRAG_API_KEY && { 'X-API-Key': LIGHTRAG_API_KEY }),
+        ...LIGHTRAG_EXTRA_HEADERS,
     },
     timeout: 30000
 });

@@ -70,6 +70,11 @@ LIGHTRAG_API_KEY=your_api_key_here
 
 # Optional: Custom workspace name for data isolation
 LIGHTRAG_WORKSPACE=default
+
+# Optional: Extra HTTP headers sent on every request, as a JSON object.
+# Useful when the LightRAG endpoint sits behind a reverse proxy that
+# wants additional auth — e.g. Cloudflare Access service tokens:
+LIGHTRAG_EXTRA_HEADERS='{"CF-Access-Client-Id":"<id>","CF-Access-Client-Secret":"<secret>"}'
 ```
 
 ### Getting Your API Key
